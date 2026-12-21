@@ -1,0 +1,52 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Prepare web files
+        run: |
+          mkdir -p www
+          cp index.html www/
+          cp poster.* www/ 2>/dev/null || true
+
+      - name: Create Android project
+        run: |
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npx cap init "مقيّم الألعاب" com.gamerater.rater2 --web-dir www
+          npx cap add android
+          npx cap sync android
+
+      - name: Use fixed signing key
+        run: |
+          mkdir -p ~/.android
+          echo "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" | base64 -d > ~/.android/debug.keystore
+
+      - name: Build debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: GameRater-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
